@@ -1,0 +1,218 @@
+
+counts <- read_csv("GSE60450_GeneLevel_Normalized(CPM.and.TMM)_data.csv")
+
+info <- read_csv("GSE60450_metadata.csv")
+library(tidyverse)
+
+counts <- read_csv("counts.csv")
+info <- read_csv("metadata.csv")
+dim(counts)
+View(info)
+info$characteristics
+colnames(info)[1] <- "sample_id"
+info
+summary(counts)
+
+seqdata <- pivot_longer(counts, 
+                        cols = starts_with("GSM"), 
+                        names_to = "Sample", 
+                        values_to = "Count")
+
+
+seqdata
+allinfo <- full_join(seqdata, info, by = c("Sample" = "sample_id"))
+allinfo <- full_join(seqdata, info, by = c("Sample" = "sample_id"))
+allinfo
+head(info, n = 8)
+subset_counts <- head(counts, n = 20)
+# Посмотрим на 20-ю строку
+subset_counts[20, ]
+subset_counts <- head(counts, n = 20)
+subset_counts[20, ]
+subset_counts$GSM1480291[5]
+mean(subset_counts$GSM1480291)
+dat <- tibble(sample = 1:10,
+              experiment_1 = rnorm(10),
+              experiment_2 = rnorm(10))
+
+dat_long <- pivot_longer(dat, 
+                         cols = c("experiment_1", "experiment_2"), 
+                         names_to = "experiment", 
+                         values_to = "count")
+dat_long
+test_full <- full_join(seqdata, info, by = c("Sample" = "sample_id"))
+dim(test_full)
+
+test_left <- left_join(seqdata, info, by = c("Sample" = "sample_id"))
+dim(test_left)
+ggplot(data = allinfo, mapping = aes(x = Sample, y = Count)) +
+  geom_boxplot()
+ggplot(data = allinfo, mapping = aes(x = Sample, y = log2(Count + 1))) +
+  geom_boxplot()
+ggplot(data = allinfo, mapping = aes(x = Sample, y = log2(Count + 1))) +
+  geom_violin()
+ggplot(data = allinfo, mapping = aes(x = Sample, y = log2(Count + 1), colour = Sample)) +
+  geom_boxplot()
+ggplot(data = allinfo, mapping = aes(x = Sample, y = log2(Count + 1), fill = Sample)) +
+  geom_boxplot()
+ggplot(data = allinfo, mapping = aes(x = Sample, y = log2(Count + 1), fill = characteristics_ch1)) + 
+  geom_boxplot()
+ggplot(data = allinfo, 
+       mapping = aes(x = Sample, y = log2(Count + 1), fill = immunophenotype)) + 
+  geom_boxplot()
+allinfo <- mutate(
+  allinfo,
+  Group = case_when(
+    str_detect(characteristics, "basal.*virgin")  ~ "bvirg",
+    str_detect(characteristics, "basal.*preg")    ~ "bpreg",
+    str_detect(characteristics, "basal.*lact")    ~ "blact",
+    str_detect(characteristics, "luminal.*virgin")~ "lvirg",
+    str_detect(characteristics, "luminal.*preg")  ~ "lpreg",
+    str_detect(characteristics, "luminal.*lact")  ~ "llact"
+  )
+)
+colnames(allinfo)
+library(dplyr)
+library(stringr)
+library(tidyr)
+
+allinfo <- allinfo %>%
+  unite(
+    "all_characteristics",
+    starts_with("characteristics_ch1"),
+    sep = " ",
+    na.rm = TRUE
+  )
+allinfo <- allinfo %>%
+  mutate(
+    Group = case_when(
+      str_detect(all_characteristics, "basal.*virgin")   ~ "bvirg",
+      str_detect(all_characteristics, "basal.*preg")     ~ "bpreg",
+      str_detect(all_characteristics, "basal.*lact")     ~ "blact",
+      str_detect(all_characteristics, "luminal.*virgin") ~ "lvirg",
+      str_detect(all_characteristics, "luminal.*preg")   ~ "lpreg",
+      str_detect(all_characteristics, "luminal.*lact")   ~ "llact",
+      TRUE ~ NA_character_
+    )
+  )
+table(allinfo$Group, useNA = "ifany")
+mygenes <- c(
+  "Csn1s2a", "Csn1s1", "Csn2",
+  "Glycam1", "COX1", "Trf",
+  "Wap", "Eef1a1"
+)
+mygenes_counts <- dplyr::filter(
+  allinfo,
+  gene_symbol %in% mygenes
+)
+library(ggplot2)
+
+ggplot(
+  mygenes_counts,
+  aes(
+    x = Sample,
+    y = log2(Count + 1),
+    colour = Sample
+  )
+) +
+  geom_boxplot() +
+  facet_wrap(~ gene_symbol) +
+  theme_bw()
+
+
+
+;
+ggplot(data = mygenes_counts,
+       mapping = aes(x = Group, y = log2(Count + 1), fill = Group)) +
+  geom_boxplot() +
+  facet_wrap(~ gene_symbol)
+
+ggplot(data = mygenes_counts, mapping = aes(x = Group, y = log2(Count + 1))) +
+  geom_point() +
+  facet_wrap(~ gene_symbol)
+
+ggplot(data = mygenes_counts, mapping = aes(x = Group, y = log2(Count + 1))) +
+  geom_jitter() +
+  facet_wrap(~ gene_symbol)
+
+ggplot(data = mygenes_counts,
+       mapping = aes(x = Group, y = log2(Count + 1), colour = Group)) +
+  geom_jitter() +
+  facet_wrap(~ gene_symbol)
+
+mycolours <- c("turquoise", "plum", "tomato", "violet", "steelblue", "chocolate")
+ggplot(data = mygenes_counts,
+mapping = aes(x = Group, y = log2(Count + 1), colour = Group)) +
+geom_jitter() +
+facet_wrap(~ gene_symbol) +
+scale_colour_manual(values = mycolours)
+
+mycolours <- c(
+  "turquoise", "plum", "tomato",
+  "violet", "steelblue", "chocolate"
+)
+ggplot(
+  data = mygenes_counts,
+  mapping = aes(
+    x = Group,
+    y = log2(Count + 1),
+    colour = Group
+  )
+) +
+  geom_jitter(width = 0.2) +
+  facet_wrap(~ gene_symbol) +
+  scale_colour_manual(values = mycolours)
+
+ggplot(data = mygenes_counts,
+       mapping = aes(x = Group, y = log2(Count + 1), colour = Group)) +
+  geom_jitter() +
+  facet_wrap(~ gene_symbol) +
+  labs(x = "Cell type and stage", y = "Count", title = "Mammary gland RNA-seq data")
+
+
+ggplot(data = mygenes_counts,
+       mapping = aes(x = Group, y = log2(Count + 1), colour = Group)) +
+  geom_jitter() +
+  facet_wrap(~ gene_symbol) +
+  labs(x = "Cell type and stage", y = "Count", title = "Mammary gland RNA-seq data") +
+  theme(axis.text.x = element_text(angle = 90))
+
+
+ggplot(data = mygenes_counts,
+       mapping = aes(x = Group, y = log2(Count + 1), colour = Group)) +
+  geom_jitter() +
+  facet_wrap(~ gene_symbol) +
+  labs(x = "Cell type and stage", y = "Count", title = "Mammary gland RNA-seq data") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 90))
+
+
+ggplot(data = mygenes_counts,
+       mapping = aes(x = Group, y = log2(Count + 1), colour = Group)) +
+  geom_jitter() +
+  facet_wrap(~ gene_symbol) +
+  labs(x = "Cell type and stage", y = "Count", title = "Mammary gland RNA-seq data") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 90))
+
+
+p <- ggplot(
+  mygenes_counts,
+  aes(
+    x = Group,
+    y = log2(Count + 1),
+    colour = Group
+  )
+) +
+  geom_jitter(width = 0.2) +
+  facet_wrap(~ gene_symbol) +
+  theme_bw()
+
+ggsave(
+  filename = "myplot.pdf",
+  plot = p,
+  width = 10,
+  height = 6
+)
+getwd()
+
